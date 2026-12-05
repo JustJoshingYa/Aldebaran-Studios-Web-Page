@@ -1,0 +1,61 @@
+# DigitalOcean App Platform spec. One app, two components, one domain.
+# Create the app with:  doctl apps create --spec .do/app.yaml
+# Or in the dashboard: Create App -> GitHub repo, then edit the app spec and paste this file.
+name: aldebaran-web
+region: nyc
+
+# Uncomment once the domain's nameservers point at DigitalOcean (see README, "Domain").
+# domains:
+#   - domain: example.com
+#     type: PRIMARY
+#     zone: example.com
+#   - domain: www.example.com
+#     type: ALIAS
+#     zone: example.com
+
+services:
+  - name: api
+    github:
+      repo: JustJoshingYa/Aldebaran-Studios-Web-Page
+      branch: main
+      deploy_on_push: true
+    source_dir: api
+    environment_slug: node-js
+    build_command: npm run build
+    run_command: npm start
+    http_port: 3000
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+    health_check:
+      http_path: /api/health
+    envs:
+      # Set the real value in the DO dashboard (Settings -> api -> Environment Variables) as an encrypted secret.
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+
+static_sites:
+  - name: web
+    github:
+      repo: JustJoshingYa/Aldebaran-Studios-Web-Page
+      branch: main
+      deploy_on_push: true
+    source_dir: web
+    environment_slug: node-js
+    build_command: npm run build
+    output_dir: dist
+    catchall_document: index.html # lets React Router handle /telemetry/... URLs
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /api
+      component:
+        name: api
+        preserve_path_prefix: true # API routes are registered under /api
+    - match:
+        path:
+          prefix: /
+      component:
+        name: web
