@@ -163,7 +163,7 @@ export async function sessionRoutes(app: FastifyInstance) {
         SELECT code, device, created_at, last_seen_at
         FROM sessions
         WHERE last_seen_at > now() - make_interval(mins => $1)
-        ORDER BY last_seen_at DESC,
+        ORDER BY last_seen_at DESC
         LIMIT 100
         `,
         [req.query.activeMinutes],
