@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     last_seen_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
+-- Added after the table first existed, so ALTER is what reaches live databases
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS model_updated_at TIMESTAMPTZ;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS ended_at         TIMESTAMPTZ;
 -- Flexible time-series: numeric readings go in metric/value, anything else in data.
 CREATE TABLE IF NOT EXISTS telemetry (
     time          TIMESTAMPTZ NOT NULL,
