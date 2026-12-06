@@ -1,17 +1,17 @@
 # DigitalOcean App Platform spec. One app, two components, one domain.
 # Create the app with:  doctl apps create --spec .do/app.yaml
 # Or in the dashboard: Create App -> GitHub repo, then edit the app spec and paste this file.
-name: aldebaran-web
+name: urchin-app
 region: nyc
 
-# Uncomment once the domain's nameservers point at DigitalOcean (see README, "Domain").
-# domains:
-#   - domain: example.com
-#     type: PRIMARY
-#     zone: example.com
-#   - domain: www.example.com
-#     type: ALIAS
-#     zone: example.com
+# Domain from Porkbun; its nameservers point at DigitalOcean, which manages the DNS zone.
+domains:
+  - domain: aldebaran.ink
+    type: PRIMARY
+    zone: aldebaran.ink
+  - domain: www.aldebaran.ink
+    type: ALIAS
+    zone: aldebaran.ink
 
 services:
   - name: api
