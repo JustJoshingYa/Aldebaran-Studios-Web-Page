@@ -141,6 +141,45 @@ export async function sessionRoutes(app: FastifyInstance) {
     };
   });
 
+  app.get<{ Querystring: { activeMinutes: number}}>
+  (
+    "/sessions",
+    {
+      schema: 
+      {
+        querystring: 
+        {
+          type: "object", 
+          properties:
+            {
+              activeMinutes: { type: "integer", minimum: 1, maximum: 1440, default: 5 },
+            },
+        },
+      },
+    },
+    async (req, reply) => {
+      const {rows} = await pool.query(
+        `
+        SELECT code, device, created_at, last_seen_at
+        FROM sessions
+        WHERE last_seen_at > now() - make_interval(mins => $1)
+        ORDER BY last_seen_at DESC,
+        LIMIT 100
+        `,
+        [req.query.activeMinutes],
+      );
+      return {
+        sessions: rows.map((s) => ({
+          code: s.code,
+          display: formatCode(s.code),
+          device: s.device,
+          createdAt: s.created_at,
+          lastSeenAt: s.last_seen_at,
+        })),
+      };
+    }
+  )
+
   // ── Website: readings for one session ─────────────────────────────────────
   app.get<{ Params: { code: string }; Querystring: { metric?: string; from?: string; to?: string } }>(
     "/sessions/:code/telemetry",

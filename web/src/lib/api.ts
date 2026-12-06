@@ -24,6 +24,14 @@ export interface TelemetryPoint {
   data: unknown
 }
 
+export interface SessionListItem {
+  code: string
+  display: string
+  device: Record<string, unknown>
+  createdAt: string
+  lastSeenAt: string
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -43,4 +51,6 @@ export const api = {
   session: (code: string) => get<SessionSummary>(`/sessions/${code}`),
   telemetry: (code: string) =>
     get<{ points: TelemetryPoint[]; truncated: boolean }>(`/sessions/${code}/telemetry`),
+  activeSessions: (minutes = 5) =>
+    get<{ sessions: SessionListItem[] }>(`/sessions?activeMinutes=${minutes}`),
 }
