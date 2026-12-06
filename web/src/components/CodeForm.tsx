@@ -20,7 +20,23 @@ export default function CodeForm() {
   return (
     <>
       <form onSubmit={onSubmit} className="code-form">
-        {/* the same <input> and <button> as now, unchanged */}
+        {      <form onSubmit={onSubmit} className="code-form">
+        <input
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value)
+            setError(null)
+          }}
+          placeholder="XXXX-XXXX-XXXX"
+          aria-label="Session code"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={20}
+        />
+        <button type="submit" className="btn">
+          View
+        </button>
+      </form>}
       </form>
       {error && <p className="error">{error}</p>}
     </>
