@@ -14,7 +14,19 @@ export interface SessionSummary {
   device: Record<string, unknown>
   createdAt: string
   lastSeenAt: string
+  /** When the app reported it closed; null while running. */
+  endedAt: string | null
+  /** When the current model was uploaded; null when there is no downloadable model. */
+  modelUpdatedAt: string | null
   metrics: MetricSummary[]
+}
+
+/**
+ * Where a session's STL model downloads from. The version (its upload time) makes the URL
+ * change whenever a new model is uploaded, so browsers never reuse an old copy.
+ */
+export function modelUrl(code: string, version: string): string {
+  return `/api/sessions/${code}/model?v=${encodeURIComponent(version)}`
 }
 
 export interface TelemetryPoint {

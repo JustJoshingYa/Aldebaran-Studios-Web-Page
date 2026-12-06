@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { pool } from "./db.js";
+import { startModelCleanup } from "./models.js";
 import { sessionRoutes } from "./routes/sessions.js";
 
 const app = Fastify({
@@ -36,8 +37,12 @@ await app.register(
 const port = Number(process.env.PORT ?? 3000);
 await app.listen({ port, host: "0.0.0.0" });
 
+// Deletes models from ended or quiet sessions every minute (docs/ARCHITECTURE.md D13).
+const stopModelCleanup = startModelCleanup(app.log);
+
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.on(sig, async () => {
+    stopModelCleanup();
     await app.close();
     await pool.end();
     process.exit(0);

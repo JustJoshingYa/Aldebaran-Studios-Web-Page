@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { api, ApiError, type SessionSummary, type TelemetryPoint } from '../lib/api.ts'
+import { api, ApiError, modelUrl, type SessionSummary, type TelemetryPoint } from '../lib/api.ts'
 import { formatCode, normalizeCode } from '../lib/code.ts'
+
+// three.js is large; only download it when this session actually has a model.
+const ModelViewer = lazy(() => import('../components/ModelViewer.tsx'))
 
 type State =
   | { kind: 'loading' }
@@ -82,6 +85,8 @@ export default function TelemetrySession() {
           </div>
         </dl>
 
+        <ModelCard session={session} />
+
         {state.truncated && <p className="error">Showing the first 10,000 readings only.</p>}
         {series.length === 0 && events.length === 0 && <p>No readings uploaded yet.</p>}
 
@@ -127,6 +132,39 @@ export default function TelemetrySession() {
         )}
       </div>
     </section>
+  )
+}
+
+// The session's STL model: 3D preview and download, or why there isn't one (D11-D13).
+function ModelCard({ session }: { session: SessionSummary }) {
+  const { modelUpdatedAt } = session
+  const url = modelUpdatedAt ? modelUrl(session.code, modelUpdatedAt) : null
+
+  return (
+    <article className="card model" aria-labelledby="model-heading">
+      <div className="model-head">
+        <div>
+          <h2 id="model-heading">Model</h2>
+          <p>
+            {modelUpdatedAt
+              ? `Uploaded at ${new Date(modelUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Drag to rotate, scroll or pinch to zoom.`
+              : session.endedAt
+                ? 'This session has ended, so its model was removed.'
+                : 'No model yet. Press Upload in the app to share it here.'}
+          </p>
+        </div>
+        {url && (
+          <a className="btn" href={url} download={`${formatCode(session.code)}.stl`}>
+            Download STL
+          </a>
+        )}
+      </div>
+      {url && (
+        <Suspense fallback={<div className="model-view" />}>
+          <ModelViewer key={url} url={url} />
+        </Suspense>
+      )}
+    </article>
   )
 }
 
