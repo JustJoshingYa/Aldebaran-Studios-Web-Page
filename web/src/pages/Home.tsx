@@ -19,17 +19,8 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow">{site.studio}</p>
           <h1>{site.product}</h1>
           <p className="lede">{site.tagline}</p>
-          <div className="actions">
-            <a href="#how-to" className="btn">
-              How it works
-            </a>
-            <Link to="/telemetry" className="btn btn-ghost">
-              View telemetry
-            </Link>
-          </div>
         </div>
       </section>
 
