@@ -2,6 +2,7 @@
 // TODO: replace the placeholder text with your real content.
 
 export const site = {
+  studio: 'Aldebaran Studios',
   product: 'Aldebaran, Taurus Eye CAD',
   tagline: 'See through the eye of the bull to create professional CAD designs in Augmented Reality with Open Source tools.',
 
