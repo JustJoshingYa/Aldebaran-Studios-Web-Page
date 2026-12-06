@@ -1,46 +1,17 @@
-import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { normalizeCode } from '../lib/code.ts'
+// "/telemetry": the visitor types a session code and goes to /telemetry/<code>.
+// See docs/BUILD-GUIDE.md, step 7.
 
 export default function TelemetryLookup() {
-  const [input, setInput] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const navigate = useNavigate()
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    const code = normalizeCode(input)
-    if (!code) {
-      setError('Codes are 12 letters and numbers, like K7QF-9XM2-PR4D.')
-      return
-    }
-    navigate(`/telemetry/${code}`)
-  }
-
+  // TODO(step 7):
+  //  - useState for the input text and for an error message
+  //  - a <form onSubmit={...}> with an <input> and a submit <button>
+  //  - on submit: e.preventDefault(), then normalizeCode(input) from '../lib/code.ts'
+  //      null  -> show an error message
+  //      valid -> navigate(`/telemetry/${code}`) with useNavigate() from 'react-router'
   return (
-    <section className="section">
-      <div className="container narrow">
-        <h1>View telemetry</h1>
-        <p className="section-intro">Enter the session code shown in the app.</p>
-        <form onSubmit={onSubmit} className="code-form">
-          <input
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value)
-              setError(null)
-            }}
-            placeholder="XXXX-XXXX-XXXX"
-            aria-label="Session code"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={20}
-          />
-          <button type="submit" className="btn">
-            View
-          </button>
-        </form>
-        {error && <p className="error">{error}</p>}
-      </div>
+    <section>
+      <h1>View telemetry</h1>
+      <p>TODO: code entry form</p>
     </section>
   )
 }

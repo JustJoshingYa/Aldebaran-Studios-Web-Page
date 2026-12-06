@@ -10,6 +10,7 @@ session code can view them at `/telemetry/<code>`.
 | `db/schema.sql` | Tiger Data (TimescaleDB) tables |
 | `.do/app.yaml` | DigitalOcean App Platform deploy spec |
 | `docs/ARCHITECTURE.md` | **Foundational decisions. Read this first.** |
+| `docs/BUILD-GUIDE.md` | Step-by-step order for building the site yourself (on the `learn/build-it-yourself` branch) |
 | `docs/telemetry-api.md` | API contract for the phone app |
 
 Pitch copy is in [`web/src/site.ts`](web/src/site.ts).

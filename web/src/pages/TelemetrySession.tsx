@@ -1,146 +1,25 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { api, ApiError, type SessionSummary, type TelemetryPoint } from '../lib/api.ts'
-import { formatCode, normalizeCode } from '../lib/code.ts'
-
-type State =
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready'; session: SessionSummary; points: TelemetryPoint[]; truncated: boolean }
-
-const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+// "/telemetry/:code": loads one session from the API and shows it.
+// See docs/BUILD-GUIDE.md, steps 8-9.
+import { useParams } from 'react-router'
 
 export default function TelemetrySession() {
-  const { code: raw = '' } = useParams()
-  const code = normalizeCode(raw)
-  const [state, setState] = useState<State>({ kind: 'loading' })
+  const { code = '' } = useParams() // the :code part of the URL
 
-  useEffect(() => {
-    if (!code) return
-    let cancelled = false
-    setState({ kind: 'loading' })
-    Promise.all([api.session(code), api.telemetry(code)])
-      .then(([session, t]) => {
-        if (!cancelled) setState({ kind: 'ready', session, points: t.points, truncated: t.truncated })
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        const message =
-          err instanceof ApiError && err.status === 404
-            ? 'No session found with that code. Check it and try again.'
-            : 'Could not load telemetry right now.'
-        setState({ kind: 'error', message })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [code])
-
-  // Numeric readings become charts, one per metric. Readings with no value are listed as events.
-  const { series, events } = useMemo(() => {
-    const series = new Map<string, { t: number; v: number }[]>()
-    const events: TelemetryPoint[] = []
-    if (state.kind === 'ready') {
-      for (const p of state.points) {
-        if (p.value === null) {
-          events.push(p)
-          continue
-        }
-        const arr = series.get(p.metric) ?? []
-        arr.push({ t: Date.parse(p.time), v: p.value })
-        series.set(p.metric, arr)
-      }
-    }
-    return { series: [...series.entries()], events }
-  }, [state])
-
-  if (!code) return <Message text="That isn’t a valid session code." />
-  if (state.kind === 'loading') return <Message text="Loading…" plain />
-  if (state.kind === 'error') return <Message text={state.message} />
-
-  const { session } = state
+  // TODO(step 8): load the data
+  //  - normalizeCode(code); if null, show "not a valid code"
+  //  - useEffect(() => { ... }, [code]) that calls api.session(code) and api.telemetry(code)
+  //  - keep a state for loading / error / ready. A 404 from the API means "no such session".
+  //
+  // TODO(step 8): show the session's device info and start/last-upload times.
+  //
+  // TODO(step 9): charts
+  //  - group points by metric; points with value === null are events, not chart data
+  //  - one Recharts <LineChart> per metric (https://recharts.org/en-US/examples)
+  //  - a table for the events
   return (
-    <section className="section">
-      <div className="container">
-        <p className="eyebrow">Session</p>
-        <h1 className="mono">{formatCode(session.code)}</h1>
-        <dl className="meta">
-          {Object.entries(session.device).map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{String(v)}</dd>
-            </div>
-          ))}
-          <div>
-            <dt>started</dt>
-            <dd>{new Date(session.createdAt).toLocaleString()}</dd>
-          </div>
-          <div>
-            <dt>last upload</dt>
-            <dd>{new Date(session.lastSeenAt).toLocaleString()}</dd>
-          </div>
-        </dl>
-
-        {state.truncated && <p className="error">Showing the first 10,000 readings only.</p>}
-        {series.length === 0 && events.length === 0 && <p>No readings uploaded yet.</p>}
-
-        <div className="charts">
-          {series.map(([metric, data]) => (
-            <article key={metric} className="card">
-              <h3>{metric}</h3>
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-                  <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="t" type="number" domain={['dataMin', 'dataMax']} scale="time" tickFormatter={fmtTime} stroke="var(--text)" fontSize={12} />
-                  <YAxis stroke="var(--text)" fontSize={12} domain={['auto', 'auto']} />
-                  <Tooltip labelFormatter={(t) => new Date(Number(t)).toLocaleString()} />
-                  <Line type="monotone" dataKey="v" name={metric} stroke="var(--accent)" dot={false} strokeWidth={2} isAnimationActive={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </article>
-          ))}
-        </div>
-
-        {events.length > 0 && (
-          <>
-            <h2>Events</h2>
-            <table className="events">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Metric</th>
-                  <th>Data</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.map((e, i) => (
-                  <tr key={i}>
-                    <td>{new Date(e.time).toLocaleString()}</td>
-                    <td>{e.metric}</td>
-                    <td className="mono">{e.data === null ? '' : JSON.stringify(e.data)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function Message({ text, plain }: { text: string; plain?: boolean }) {
-  return (
-    <section className="section">
-      <div className="container narrow">
-        <p>{text}</p>
-        {!plain && (
-          <Link to="/telemetry" className="btn">
-            Try another code
-          </Link>
-        )}
-      </div>
+    <section>
+      <h1>Session {code}</h1>
+      <p>TODO: load and show this session.</p>
     </section>
   )
 }

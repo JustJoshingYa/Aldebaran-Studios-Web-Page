@@ -1,5 +1,8 @@
-// Typed client for the read-only endpoints the website uses.
-// Request/response shapes are documented in docs/telemetry-api.md.
+// The browser's client for the API. See docs/BUILD-GUIDE.md, step 8.
+//
+// The types below describe what the API returns (docs/telemetry-api.md). They are the
+// contract between the two halves of the project, so they are kept for you.
+// In development, vite.config.ts forwards /api to the local API on port 3000.
 
 export interface MetricSummary {
   metric: string
@@ -24,6 +27,7 @@ export interface TelemetryPoint {
   data: unknown
 }
 
+/** Thrown when the API answers with an error, so pages can tell 404 apart from other failures. */
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -32,15 +36,17 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`/api${path}`)
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`)
-  return body as T
-}
+// TODO(step 8): a helper  async function get<T>(path: string): Promise<T>  that
+//  - fetch(`/api${path}`)
+//  - reads the JSON body
+//  - throws new ApiError(res.status, body.error) when !res.ok
+// and then fill in the two functions below with it.
 
 export const api = {
-  session: (code: string) => get<SessionSummary>(`/sessions/${code}`),
-  telemetry: (code: string) =>
-    get<{ points: TelemetryPoint[]; truncated: boolean }>(`/sessions/${code}/telemetry`),
+  session: async (_code: string): Promise<SessionSummary> => {
+    throw new Error('TODO: api.session')
+  },
+  telemetry: async (_code: string): Promise<{ points: TelemetryPoint[]; truncated: boolean }> => {
+    throw new Error('TODO: api.telemetry')
+  },
 }

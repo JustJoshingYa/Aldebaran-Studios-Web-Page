@@ -1,16 +1,13 @@
-// Mirrors api/src/code.ts. See docs/ARCHITECTURE.md (D4).
-const CODE_RE = /^[0-9A-HJKMNP-TV-Z]{12}$/
+// The browser's copy of normalizeCode/formatCode from api/src/code.ts.
+// Write the API version first (BUILD-GUIDE step 4), then copy it here (step 7).
+// Both must behave the same, or the site will accept codes the API rejects.
 
-/** "k7qf-9xm2-pr4d" becomes "K7QF9XM2PR4D". Returns null if invalid. */
-export function normalizeCode(input: string): string | null {
-  const c = input
-    .toUpperCase()
-    .replace(/[\s-]/g, '')
-    .replace(/[IL]/g, '1')
-    .replace(/O/g, '0')
-  return CODE_RE.test(c) ? c : null
+export function normalizeCode(_input: string): string | null {
+  // TODO(step 7)
+  throw new Error('TODO: normalizeCode')
 }
 
-export function formatCode(code: string): string {
-  return code.match(/.{1,4}/g)?.join('-') ?? code
+export function formatCode(_code: string): string {
+  // TODO(step 7)
+  throw new Error('TODO: formatCode')
 }

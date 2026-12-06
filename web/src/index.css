@@ -1,4 +1,9 @@
-/* Placeholder styling. Swap the tokens below for your brand. */
+/* Global styles. See docs/BUILD-GUIDE.md, step 3.
+ *
+ * Kept for you: the design tokens (CSS variables) and a minimal base. Every colour on the
+ * site should come from a variable here, so restyling the whole site means editing one block.
+ * Use them as  color: var(--accent);
+ */
 :root {
   --bg: #0b0d14;
   --bg-alt: #11141e;
@@ -22,57 +27,13 @@
 body { margin: 0; min-height: 100vh; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
-h1, h2, h3 { color: var(--text-h); line-height: 1.2; margin: 0 0 0.5em; }
-h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
-h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
-h3 { font-size: 1.1rem; }
-p { margin: 0 0 1em; }
+h1, h2, h3 { color: var(--text-h); line-height: 1.2; }
 a { color: inherit; }
-.mono { font-family: var(--mono); }
 
-.container { width: min(1100px, 100% - 32px); margin-inline: auto; }
-.narrow { width: min(560px, 100% - 32px); }
-
-/* Nav */
-.nav { border-bottom: 1px solid var(--border); position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); z-index: 10; }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.brand { font-weight: 700; color: var(--text-h); text-decoration: none; }
-.nav nav { display: flex; gap: 20px; }
-.nav nav a { text-decoration: none; }
-.nav nav a.active { color: var(--accent); }
-
-/* Sections */
-.hero { padding: clamp(64px, 12vw, 140px) 0; background: radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%); }
-.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; font-weight: 600; }
-.lede { font-size: 1.25rem; max-width: 40ch; }
-.section { padding: 72px 0; }
-.section.alt { background: var(--bg-alt); }
-.section-intro { max-width: 60ch; margin-bottom: 2em; }
-
-/* Buttons */
-.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2em; }
-.btn { display: inline-block; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #1a0d03; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-.btn-ghost { background: transparent; color: var(--accent); }
-
-/* Cards & steps */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-.card p { margin: 0; }
-.steps { list-style: none; padding: 0; margin: 0 0 2em; counter-reset: step; display: grid; gap: 16px; }
-.steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; }
-.steps li::before { content: counter(step); grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
-.steps h3, .steps p { margin: 0; }
-
-/* Telemetry */
-.code-form { display: flex; gap: 8px; }
-.code-form input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-h); font: 1.1rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.code-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.error { color: var(--error); margin-top: 1em; }
-.meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 2em; }
-.meta dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
-.meta dd { margin: 0; color: var(--text-h); }
-.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; margin-bottom: 2em; }
-.events { width: 100%; border-collapse: collapse; font-size: 0.9rem; display: block; overflow-x: auto; }
-.events th, .events td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-
-.footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 0.85rem; }
+/* TODO(step 3): your styles. Things you'll want:
+ *  - a centred content column:   .container { width: min(1100px, 100% - 32px); margin-inline: auto; }
+ *  - a header/nav bar (flexbox: display: flex; justify-content: space-between)
+ *  - section spacing, a hero area, buttons (.btn)
+ *  - a card grid:  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+ *  - check it at phone width (≈375px) too
+ */
